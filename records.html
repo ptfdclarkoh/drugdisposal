@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Destruction Log</title>
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Hide the modal when printing the main page */
+        @media print {
+            body { background: white; }
+            header, .no-print, #modal_report { display: none !important; } 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 no-print">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i data-lucide="trash-2" class="text-white h-5 w-5"></i>
+                </div>
+                <h1 class="text-lg font-bold text-slate-800">PTFD Drug Destruction Log</h1>
+            </div>
+            <div class="flex gap-3">
+                <a href="index.html" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-md hover:bg-slate-200 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="h-4 w-4"></i>
+                    New Entry
+                </a>
+                <button onclick="window.openReportModal()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 flex items-center gap-2">
+                    <i data-lucide="file-bar-chart" class="h-4 w-4"></i>
+                    Generate Report
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-end sm:items-center mb-6 gap-4 no-print">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Destruction Records</h2>
+                <p class="text-slate-500 text-sm" id="recordCount">Loading...</p>
+            </div>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 no-print">
+            <div class="flex flex-col sm:flex-row gap-4 items-end">
+                <div class="w-full sm:w-auto">
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Start Date</label>
+                    <input type="date" id="filterStartDate" class="w-full sm:w-40 rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2 px-3 border">
+                </div>
+                <div class="w-full sm:w-auto">
+                    <label class="block text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">End Date</label>
+                    <input type="date" id="filterEndDate" class="w-full sm:w-40 rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2 px-3 border">
+                </div>
+                <div class="w-full sm:w-auto flex gap-2">
+                    <button id="clearFilters" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors flex items-center gap-2">
+                        <i data-lucide="x" class="h-4 w-4"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-slate-700 border-b border-slate-200 font-semibold uppercase tracking-wider text-xs">
+                        <tr>
+                            <th class="px-6 py-4">Date</th>
+                            <th class="px-6 py-4">Drug Name</th>
+                            <th class="px-6 py-4">Strength</th>
+                            <th class="px-6 py-4">Form</th>
+                            <th class="px-6 py-4">Qty</th>
+                            <th class="px-6 py-4">Method</th>
+                            <th class="px-6 py-4">Professional</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100">
+                        <!-- Rows injected here -->
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                                <div class="flex justify-center mb-2">
+                                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                                </div>
+                                Loading records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Report Preview Modal -->
+    <div id="modal_report" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 hidden flex flex-col items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl h-full max-h-[90vh] rounded-lg shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="flex justify-between items-center p-4 border-b bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800">Report Preview</h3>
+                <div class="flex gap-2">
+                    <button onclick="window.printReportModal()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center shadow">
+                        <i data-lucide="printer" class="mr-2 h-4 w-4"></i> Print
+                    </button>
+                    <button onclick="document.getElementById('modal_report').classList.add('hidden')" class="text-gray-600 hover:text-gray-800 px-4 py-2 rounded border border-gray-300 hover:bg-gray-100 transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+            <!-- Content Wrapper -->
+            <div id="report_preview_body" class="flex-1 overflow-y-auto p-8 bg-white">
+                <!-- Injected Report Content -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, collection, query, orderBy, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // --- Configuration ---
+        const userConfig = {
+            apiKey: "AIzaSyBTjbo2ndQYowrvmcDxeXfvNb_E3nSijH8",
+            authDomain: "ems-inventory.firebaseapp.com",
+            projectId: "ems-inventory",
+            storageBucket: "ems-inventory.firebasestorage.app",
+            messagingSenderId: "1076236960850",
+            appId: "1:1076236960850:web:07cc24cd638ef4a8298b8b",
+            measurementId: "G-BFFXWP4G42"
+        };
+
+        const firebaseConfig = (typeof __firebase_config !== 'undefined') ? JSON.parse(__firebase_config) : userConfig;
+        const appId = (typeof __app_id !== 'undefined') ? __app_id : 'default-app-id';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global Fetch Data Storage
+        let allRecords = [];
+        let filteredRecords = [];
+
+        // Auth & Data Loading
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth Error:", error);
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="7" class="text-center py-8 text-red-500">Auth Error. See console.</td></tr>`;
+            }
+        }
+
+        initAuth();
+        lucide.createIcons();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loadData(user);
+            }
+        });
+
+        // Setup Filter Listeners
+        document.getElementById('filterStartDate').addEventListener('change', applyFilters);
+        document.getElementById('filterEndDate').addEventListener('change', applyFilters);
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            document.getElementById('filterStartDate').value = '';
+            document.getElementById('filterEndDate').value = '';
+            applyFilters();
+        });
+
+        function loadData(user) {
+            // PRODUCTION NOTE: Change path below to 'drug_destruction_logs' for live site
+            const collectionPath = (typeof __app_id !== 'undefined') 
+                ? `artifacts/${appId}/public/data/drug_destruction_logs`
+                : 'drug_destruction_logs';
+            
+            const q = query(collection(db, collectionPath), orderBy('date', 'desc'));
+
+            onSnapshot(q, (snapshot) => {
+                allRecords = [];
+                snapshot.forEach(doc => allRecords.push(doc.data()));
+                applyFilters(); // This handles rendering
+            }, (error) => {
+                console.error("Data Error:", error);
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="7" class="text-center py-8 text-red-500">Error loading data.</td></tr>`;
+            });
+        }
+
+        function applyFilters() {
+            const startVal = document.getElementById('filterStartDate').value;
+            const endVal = document.getElementById('filterEndDate').value;
+
+            filteredRecords = allRecords.filter(record => {
+                if (!record.date) return false;
+                // Record date format: YYYY-MM-DD
+                // Input date format: YYYY-MM-DD
+                // String comparison works for ISO dates
+                let matchesStart = true;
+                let matchesEnd = true;
+
+                if (startVal) matchesStart = record.date >= startVal;
+                if (endVal) matchesEnd = record.date <= endVal;
+
+                return matchesStart && matchesEnd;
+            });
+
+            renderTable(filteredRecords);
+        }
+
+        function renderTable(records) {
+            const tbody = document.getElementById('tableBody');
+            document.getElementById('recordCount').textContent = `Showing ${records.length} Record(s)`;
+
+            if (records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                            No records match your filter. <a href="index.html" class="text-blue-600 underline">Create one</a>.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            records.forEach(data => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-slate-600 font-medium">${formatDate(data.date)}</td>
+                    <td class="px-6 py-4 font-medium text-slate-900">${escapeHtml(data.drugName)}</td>
+                    <td class="px-6 py-4 text-slate-600">${escapeHtml(data.drugStrength || '')}</td>
+                    <td class="px-6 py-4 text-slate-600">
+                        <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-xs border border-slate-200">
+                            ${escapeHtml(data.dosageForm)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600">${escapeHtml(data.quantity)}</td>
+                    <td class="px-6 py-4 text-slate-600 max-w-[150px] truncate" title="${escapeHtml(data.disposalMethod)}">
+                        ${escapeHtml(data.disposalMethod)}
+                    </td>
+                    <td class="px-6 py-4 text-blue-600 font-medium">
+                        ${escapeHtml(data.professionalName)}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const parts = dateString.split('-');
+            if (parts.length === 3) {
+                return `${parts[1]}/${parts[2]}/${parts[0]}`;
+            }
+            return dateString;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // --- Report Generation Logic ---
+
+        function generateReportHTML(data, startDate, endDate) {
+            const now = new Date();
+            const reportDate = now.toLocaleString('en-US', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+            // Build Date Range String
+            let dateRangeText = "Date Range: All Records";
+            if (startDate && endDate) {
+                dateRangeText = `Date Range: ${formatDate(startDate)} - ${formatDate(endDate)}`;
+            } else if (startDate) {
+                dateRangeText = `Date Range: Since ${formatDate(startDate)}`;
+            } else if (endDate) {
+                dateRangeText = `Date Range: Until ${formatDate(endDate)}`;
+            }
+
+            return `
+                <div style="font-family: sans-serif; color: #333;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <img src="https://i.ibb.co/WX2kv4q/logo750x750.png" style="max-height: 120px; margin: 0 auto 15px auto; display: block;">
+                        <h2 style="font-size: 24px; font-weight: bold; margin: 0;">Non-Controlled Drug Destruction Report</h2>
+                        <p style="color: #666; font-size: 14px; margin-top: 5px;">Generated on: ${reportDate}</p>
+                        <p style="color: #666; font-size: 14px; margin-top: 2px;">${dateRangeText}</p>
+                        <p style="color: #666; font-size: 14px;">Records in Report: ${data.length}</p>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <thead>
+                            <tr style="background-color: #f3f4f6;">
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Date</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Drug Name</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Strength</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Form</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Qty</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Method</th>
+                                <th style="border: 1px solid #e5e7eb; padding: 10px; text-align: left;">Professional</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(i => {
+                                const formattedDate = formatDate(i.date);
+                                return `
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${formattedDate}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px; font-weight: bold;">${i.drugName || '-'}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${i.drugStrength || '-'}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${i.dosageForm || '-'}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${i.quantity || '-'}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${i.disposalMethod || '-'}</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 8px;">${i.professionalName || ''}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        window.openReportModal = function() {
+            // Get current filter values
+            const startVal = document.getElementById('filterStartDate').value;
+            const endVal = document.getElementById('filterEndDate').value;
+
+            // Use filteredRecords so the report matches what the user sees on screen
+            const html = generateReportHTML(filteredRecords, startVal, endVal);
+            document.getElementById('report_preview_body').innerHTML = html;
+            document.getElementById('modal_report').classList.remove('hidden');
+            lucide.createIcons(); 
+        };
+
+        window.printReportModal = function() {
+            const content = document.getElementById('report_preview_body').innerHTML;
+            const win = window.open('', '_blank');
+            win.document.write('<html><head><title>Drug Destruction Report</title></head><body>');
+            win.document.write(content);
+            win.document.write('<script>window.print();' + '<' + '/script></body></html>');
+            win.document.close();
+        };
+
+    </script>
+</body>
+</html>

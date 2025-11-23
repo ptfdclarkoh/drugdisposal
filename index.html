@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Destruction Entry</title>
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 hidden transition-all transform translate-y-0">
+        <span id="notif-icon"></span>
+        <span id="notif-message" class="font-medium"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i data-lucide="trash-2" class="text-white h-5 w-5"></i>
+                </div>
+                <h1 class="text-lg font-bold text-slate-800">PTFD Drug Destruction Entry</h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-blue-50 px-6 py-4 border-b border-blue-100 flex items-center gap-3">
+                <i data-lucide="file-text" class="text-blue-600 h-5 w-5"></i>
+                <div>
+                    <h2 class="font-semibold text-blue-900">New Destruction Record</h2>
+                    <p class="text-xs text-blue-700 mt-0.5">
+                        Records must be maintained for 3 years.
+                    </p>
+                </div>
+            </div>
+            
+            <form id="destructionForm" class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Date -->
+                    <div class="space-y-1">
+                        <label class="text-sm font-medium text-slate-700">Date of Disposal</label>
+                        <input type="date" id="date" required class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border">
+                    </div>
+
+                    <!-- Licensed Professional -->
+                    <div class="space-y-1">
+                        <label class="text-sm font-medium text-slate-700">Licensed Professional</label>
+                        <input type="text" id="professionalName" required placeholder="e.g. Kasin Shultz, EMT" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border">
+                    </div>
+                </div>
+
+                <!-- Drug Details -->
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100 space-y-4">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Drug Details</h3>
+                    
+                    <div class="space-y-1">
+                        <label class="text-sm font-medium text-slate-700">Drug Name</label>
+                        <input type="text" id="drugName" required placeholder="e.g. Ondansetron" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Strength</label>
+                            <input type="text" id="drugStrength" placeholder="e.g. 4 mg" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Quantity</label>
+                            <input type="text" id="quantity" required placeholder="e.g. 2 vials" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Dosage Form</label>
+                            <select id="dosageForm" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border bg-white">
+                                <option value="Tablet">Tablet</option>
+                                <option value="Capsule">Capsule</option>
+                                <option value="Injection (Vial)">Injection (Vial)</option>
+                                <option value="Injection (Ampule)">Injection (Ampule)</option>
+                                <option value="Liquid">Liquid</option>
+                                <option value="Patch">Patch</option>
+                                <option value="Cream/Ointment">Cream/Ointment</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-sm font-medium text-slate-700">Disposal Method</label>
+                            <select id="disposalMethod" class="w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-2.5 px-3 border bg-white">
+                                <option value="Chemical Digestion">Chemical Digestion</option>
+                                <option value="Incineration">Incineration</option>
+                                <option value="Reverse Distributor">Reverse Distributor</option>
+                                <option value="Sewer">Sewer (If Permitted)</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors flex items-center justify-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="save" class="h-5 w-5"></i>
+                        Sign & Save Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // --- Configuration ---
+        const userConfig = {
+            apiKey: "AIzaSyBTjbo2ndQYowrvmcDxeXfvNb_E3nSijH8",
+            authDomain: "ems-inventory.firebaseapp.com",
+            projectId: "ems-inventory",
+            storageBucket: "ems-inventory.firebasestorage.app",
+            messagingSenderId: "1076236960850",
+            appId: "1:1076236960850:web:07cc24cd638ef4a8298b8b",
+            measurementId: "G-BFFXWP4G42"
+        };
+
+        // Handle environment (Preview vs Production)
+        const firebaseConfig = (typeof __firebase_config !== 'undefined') ? JSON.parse(__firebase_config) : userConfig;
+        const appId = (typeof __app_id !== 'undefined') ? __app_id : 'default-app-id';
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Auth Logic
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth Error:", error);
+                showNotification("Authentication failed", "error");
+            }
+        }
+
+        initAuth();
+        
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            const btn = document.getElementById('submitBtn');
+            if (user) {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="save" class="h-5 w-5"></i> Sign & Save Record';
+                lucide.createIcons();
+            } else {
+                btn.disabled = true;
+                btn.textContent = "Authenticating...";
+            }
+        });
+
+        // Form Handling
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+        document.getElementById('destructionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            const formData = {
+                date: document.getElementById('date').value,
+                professionalName: document.getElementById('professionalName').value,
+                drugName: document.getElementById('drugName').value,
+                drugStrength: document.getElementById('drugStrength').value,
+                quantity: document.getElementById('quantity').value,
+                dosageForm: document.getElementById('dosageForm').value,
+                disposalMethod: document.getElementById('disposalMethod').value,
+                createdAt: serverTimestamp(),
+                userId: currentUser.uid
+            };
+
+            try {
+                // PRODUCTION NOTE: Change path below to 'drug_destruction_logs' for live site
+                const collectionPath = (typeof __app_id !== 'undefined') 
+                    ? `artifacts/${appId}/public/data/drug_destruction_logs`
+                    : 'drug_destruction_logs';
+                
+                await addDoc(collection(db, collectionPath), formData);
+                
+                showNotification("Record saved successfully!");
+                
+                // Reset most fields
+                document.getElementById('drugName').value = '';
+                document.getElementById('drugStrength').value = '';
+                document.getElementById('quantity').value = '';
+                // Keep Date, Prof Name, Method, Form for workflow speed
+                
+            } catch (error) {
+                console.error("Error:", error);
+                showNotification("Failed to save record.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        });
+
+        // UI Utilities
+        function showNotification(msg, type = 'success') {
+            const notif = document.getElementById('notification');
+            const icon = document.getElementById('notif-icon');
+            const text = document.getElementById('notif-message');
+            
+            notif.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
+            
+            if (type === 'error') {
+                notif.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                icon.innerHTML = '<i data-lucide="alert-triangle" class="h-5 w-5"></i>';
+            } else {
+                notif.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+                icon.innerHTML = '<i data-lucide="check-circle-2" class="h-5 w-5"></i>';
+            }
+            
+            text.textContent = msg;
+            notif.classList.remove('hidden');
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                notif.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
